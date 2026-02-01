@@ -15,11 +15,27 @@ def lambda_handler(event, context):
         text_content = body.get('text')
         
         # Validate required fields
-        if not all([sender, recipients, subject]) or (not html_content and not text_content):
+        missing_fields = []
+        if not sender:
+            missing_fields.append('from')
+        if not recipients:
+            missing_fields.append('to')
+        if not subject:
+            missing_fields.append('subject')
+
+        missing_content = not html_content and not text_content
+
+        if missing_fields or missing_content:
+            error_parts = []
+            if missing_fields:
+                error_parts.append(f"Missing required parameters: {', '.join(missing_fields)}")
+            if missing_content:
+                error_parts.append("Must provide either 'html' or 'text' content")
+
             return {
                 'statusCode': 400,
                 'body': json.dumps({
-                    'error': 'Missing required parameters. Please provide: from, to, subject, and either html or text content'
+                    'error': '. '.join(error_parts)
                 })
             }
         
